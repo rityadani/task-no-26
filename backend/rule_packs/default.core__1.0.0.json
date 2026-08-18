@@ -1,0 +1,181 @@
+{
+  "id": null,
+  "pack_id": "default.core",
+  "version": "1.0.0",
+  "name": "TANTRA Default Decision Rules",
+  "description": "Default BHIV TANTRA deterministic rules for generic, risk and compliance decisions. Governance-approved baseline.",
+  "owner": "PMC:Vijay Dhawan",
+  "authority_boundary": "DECISION_INTELLIGENCE_CORE",
+  "rules": [
+    {
+      "rule_id": "core.risk.high_value_transaction",
+      "name": "High Value Transaction Flag",
+      "description": "Flags transactions exceeding configured threshold for manual review",
+      "tags": [],
+      "priority": 50,
+      "enabled": true,
+      "weight": 1.0,
+      "condition": {
+        "field": "input.amount",
+        "operator": "gt",
+        "value": 100000,
+        "children": null
+      },
+      "outcome": {
+        "result": "REVIEW",
+        "review_level": "MANUAL",
+        "risk_score": 0.75
+      },
+      "reason_template": "Amount {actual} exceeds threshold 100000 -> REVIEW",
+      "evidence_paths": [
+        "input.amount",
+        "input.currency"
+      ]
+    },
+    {
+      "rule_id": "core.compliance.sanctioned_country",
+      "name": "Sanctioned Country Deny",
+      "description": null,
+      "tags": [],
+      "priority": 10,
+      "enabled": true,
+      "weight": 3.0,
+      "condition": {
+        "field": "input.country_code",
+        "operator": "in",
+        "value": [
+          "XX",
+          "ZZ",
+          "AX"
+        ],
+        "children": null
+      },
+      "outcome": {
+        "result": "DENY",
+        "reason_code": "COMPLIANCE_SANCTIONED",
+        "risk_score": 1.0
+      },
+      "reason_template": "Country {actual} in sanctioned list -> DENY",
+      "evidence_paths": [
+        "input.country_code",
+        "input.entity_id"
+      ]
+    },
+    {
+      "rule_id": "core.trust.known_good_entity",
+      "name": "Known Good Entity Approve",
+      "description": null,
+      "tags": [],
+      "priority": 100,
+      "enabled": true,
+      "weight": 1.0,
+      "condition": {
+        "field": "input.entity_rating",
+        "operator": "gte",
+        "value": "A",
+        "children": null
+      },
+      "outcome": {
+        "result": "APPROVE",
+        "reason_code": "TRUSTED_ENTITY",
+        "risk_score": 0.05
+      },
+      "reason_template": "Entity rating {actual} >= A -> APPROVE",
+      "evidence_paths": [
+        "input.entity_rating",
+        "input.entity_id"
+      ]
+    },
+    {
+      "rule_id": "core.velocity.repeated_high_risk",
+      "name": "Repeated High Risk Request",
+      "description": null,
+      "tags": [],
+      "priority": 30,
+      "enabled": true,
+      "weight": 2.0,
+      "condition": {
+        "field": "_",
+        "operator": "and",
+        "value": null,
+        "children": [
+          {
+            "field": "input.attempt_count",
+            "operator": "gte",
+            "value": 3,
+            "children": null
+          },
+          {
+            "field": "input.failure_rate",
+            "operator": "gt",
+            "value": 0.5,
+            "children": null
+          }
+        ]
+      },
+      "outcome": {
+        "result": "DENY",
+        "reason_code": "VELOCITY_HIGH_RISK",
+        "risk_score": 0.9
+      },
+      "reason_template": "Attempt count/failure rate threshold breached -> DENY",
+      "evidence_paths": [
+        "input.attempt_count",
+        "input.failure_rate"
+      ]
+    },
+    {
+      "rule_id": "core.business.standard_low_risk",
+      "name": "Standard Low Risk Approve",
+      "description": null,
+      "tags": [],
+      "priority": 200,
+      "enabled": true,
+      "weight": 0.5,
+      "condition": {
+        "field": "_",
+        "operator": "and",
+        "value": null,
+        "children": [
+          {
+            "field": "input.risk_tier",
+            "operator": "in",
+            "value": [
+              "LOW",
+              "LOWEST"
+            ],
+            "children": null
+          },
+          {
+            "field": "input.kyc_status",
+            "operator": "eq",
+            "value": "VERIFIED",
+            "children": null
+          }
+        ]
+      },
+      "outcome": {
+        "result": "APPROVE",
+        "reason_code": "STANDARD_LOW_RISK",
+        "risk_score": 0.01
+      },
+      "reason_template": "Low risk tier + KYC verified -> APPROVE",
+      "evidence_paths": [
+        "input.risk_tier",
+        "input.kyc_status"
+      ]
+    }
+  ],
+  "schema_version": null,
+  "active": null,
+  "governance_approved": true,
+  "approved_by": "governance:boot",
+  "approved_at": "2026-08-18T10:37:50.935256+00:00",
+  "created_at": null,
+  "updated_at": null,
+  "tags": [
+    "baseline",
+    "deterministic",
+    "default"
+  ]
+}

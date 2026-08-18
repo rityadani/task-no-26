@@ -1,0 +1,43 @@
+{
+  "id": 2,
+  "pack_id": "custom.test_pack",
+  "version": "1.0.0",
+  "name": "Custom Test Pack",
+  "description": "Custom pack for E2E validation of rule lifecycle",
+  "owner": "e2e-tester@bhiv.local",
+  "authority_boundary": "DECISION_INTELLIGENCE_CORE",
+  "rules": [
+    {
+      "rule_id": "custom.rule.1",
+      "name": "Test amount > 100",
+      "description": null,
+      "tags": [],
+      "priority": 50,
+      "enabled": true,
+      "weight": 2.0,
+      "condition": {
+        "field": "input.amount",
+        "operator": "gt",
+        "value": 100,
+        "children": null
+      },
+      "outcome": {
+        "result": "REVIEW",
+        "reason_code": "CUSTOM_AMOUNT"
+      },
+      "reason_template": "Amount {actual} > 100 -> REVIEW",
+      "evidence_paths": []
+    }
+  ],
+  "schema_version": "1.0",
+  "active": true,
+  "governance_approved": true,
+  "approved_by": "di-service@bhiv.local",
+  "approved_at": "2026-08-18T13:31:23.798904+00:00",
+  "created_at": "2026-08-18T13:31:23.806191+00:00",
+  "updated_at": "2026-08-18T13:31:23.806191+00:00",
+  "tags": [
+    "e2e",
+    "test"
+  ]
+}

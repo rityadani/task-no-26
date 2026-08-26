@@ -1,9 +1,18 @@
 from __future__ import annotations
 
 from datetime import datetime
+from enum import Enum
 from typing import Any, Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class IntegrationStatus(str, Enum):
+    SUCCESS = "SUCCESS"
+    DEGRADED = "DEGRADED"
+    FALLBACK = "FALLBACK"
+    ATTEMPTED = "ATTEMPTED"
+    FAILED = "FAILED"
 
 
 class TantraEnvelope(BaseModel):
@@ -128,6 +137,7 @@ class DecisionResponse(BaseModel):
     created_at: datetime
     authority_boundary: str
     contract_version: str = "v1"
+    integration_status: IntegrationStatus = IntegrationStatus.SUCCESS
 
 
 class DecisionListResponse(BaseModel):

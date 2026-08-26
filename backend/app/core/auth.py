@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, Request, status
 from jose import JWTError, jwk, jwt
 from jose.utils import base64url_decode
 
-from app.core.config import settings
+from app.core.config import governance_checks_enforced, settings
 from app.core.logging_setup import bind_logger, logger
 from app.core.metrics import AUTH_ATTEMPTS_TOTAL, AUTHZ_CHECK_TOTAL, GOVERNANCE_AUDIT_TOTAL
 from app.core.security import secret_manager
@@ -365,7 +365,7 @@ def audit_governance(action: str, decision: str, **extra: Any) -> None:
 
 
 def require_authority_boundary(principal: Principal) -> None:
-    if not settings.governance.enforce_checks:
+    if not governance_checks_enforced():
         return
     if principal.authority_boundary != settings.governance.authority_boundary:
         if not principal.has_role("ADMIN") and not principal.has_role("SYSTEM"):

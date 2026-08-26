@@ -221,6 +221,17 @@ th {
   padding: 18px 18px;
 }
 
+.bhiv-link-card {
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bhiv-link-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(192, 132, 252, 0.28);
+  box-shadow: 0 12px 24px rgba(168, 85, 247, 0.1);
+}
+
 .icon-wrap {
   display: inline-flex;
   align-items: center;

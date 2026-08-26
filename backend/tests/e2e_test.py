@@ -21,7 +21,8 @@ settings.log.level = "INFO"
 settings.log.format = "console"
 settings.tracing.enabled = False
 settings.rule_pack.governance_required = False
-settings.governance.enforce_checks = False
+settings.governance.enforce_checks = True
+settings.governance.allow_staging_bypass = False
 settings.meta.env = "staging"
 
 
@@ -306,6 +307,14 @@ class TantraDIE2ETest:
         self.log("INTEGRATION", "Bucket provenance (fallback, upstream unreachable)", r.status_code == 200, f"status={r.status_code}")
         if r.status_code == 200:
             d = r.json()
+            status = d.get("integration_status", "UNKNOWN")
+            is_valid_fallback = status in {"DEGRADED", "FALLBACK", "ATTEMPTED"}
+            self.log(
+                "INTEGRATION",
+                "Fallback classification is explicit, not success",
+                is_valid_fallback,
+                f"status={status} replay_published={d.get('replay_trace_published')} bucket_written={d.get('provenance_written')} telemetry={d.get('telemetry_published')}",
+            )
             self.log("INTEGRATION", "Replay trace attempted (published or fallback)", True, f"replay_published={d.get('replay_trace_published')} bucket_written={d.get('provenance_written')}")
             self.log("INTEGRATION", "Telemetry event attempted", True, f"telemetry_published={d.get('telemetry_published')}")
 

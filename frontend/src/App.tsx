@@ -3,6 +3,8 @@ import { motion } from 'framer-motion'
 import { Activity, ArrowUpRight, CheckCircle2, ShieldCheck, Workflow, Zap } from 'lucide-react'
 import './App.css'
 
+const bhivWebsiteUrl = 'https://www.blackholeinfiverse.com/about'
+
 const kpis = [
   { label: 'Decisions handled', value: '118.4K', delta: '+14.6%', tone: 'emerald' },
   { label: 'Review rate', value: '3.7%', delta: '-0.8%', tone: 'blue' },
@@ -263,13 +265,19 @@ function App() {
             <h3>56 alerts auto-resolved</h3>
           </div>
         </div>
-        <div className="panel metric-callout">
+        <a
+          className="panel metric-callout bhiv-link-card"
+          href={bhivWebsiteUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open the BHIV public website"
+        >
           <div className="icon-wrap violet"><Activity size={18} /></div>
           <div>
-            <p className="eyebrow secondary">Runtime</p>
-            <h3>Deterministic and verified</h3>
+            <p className="eyebrow secondary">BHIV public site</p>
+            <h3>Visit blackholeinfiverse.com/about</h3>
           </div>
-        </div>
+        </a>
       </section>
 
       <div className="bottom-strip">

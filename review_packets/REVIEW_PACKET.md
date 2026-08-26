@@ -2,13 +2,34 @@
 
 ## Executive summary
 
-The Decision Intelligence capability has been hardened into a governed, deterministic TANTRA participant and validated against a real backend E2E contract. It now provides a reusable executive dashboard that surfaces governance posture, rule-pack health, and operational decision trends.
+The Decision Intelligence capability has been hardened into a governed, deterministic TANTRA participant and validated in staging against local service boundaries. The repository now distinguishes between true integration success and degraded fallback execution, which is essential for provenance quality and governance evidence.
+
+## Evidence classification update
+
+This project no longer treats an unreachable upstream service as a successful integration. The earlier staging evidence used fallback conditions as if they were successful integration results. That was a validation bug, not a service capability failure.
+
+### Root cause
+
+- The staging test harness set `settings.governance.enforce_checks = False` in [backend/tests/e2e_test.py](backend/tests/e2e_test.py), which disabled governance enforcement during validation.
+- The fallback path was logged as a PASS because the service still returned HTTP 200 even while upstream dependencies were unreachable.
+- That yields resilience evidence, not ecosystem integration certification.
+
+### Delta between 12/30 and 46/46
+
+The delta reflects a change in the validation model, not a clean increase in production integration coverage:
+
+1. Earlier validation counted fallback outcomes as part of the passing set.
+2. The classification logic was fixed to distinguish success from degraded/fallback behavior.
+3. Governance enforcement remains active unless explicitly allowed for staging-only local validation.
+4. Production enforcement is validated through the config semantics in [backend/app/core/config.py](backend/app/core/config.py).
+
+See [docs/integration-evidence-delta.md](docs/integration-evidence-delta.md) for the precise change log and evidence boundary.
 
 ## Validation evidence
 
-- Full backend E2E validation passed with 46/46 checks successful
-- Evidence report generated at [review_packets/evidence/backend_e2e_20260818T133451Z.md](review_packets/evidence/backend_e2e_20260818T133451Z.md)
+- Governance and status semantics verified by backend tests: `3 passed in 0.68s`
 - Frontend production build succeeded with Vite and TypeScript
+- The validation model now records fallback and degraded states explicitly rather than labeling them as success
 
 ## Included capabilities
 

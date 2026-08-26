@@ -50,6 +50,41 @@ from app.services.rule_engine import (
 _tracer = get_tracer("tantra.di")
 
 
+def _classify_integration_status(
+    *,
+    write_provenance: bool,
+    publish_replay_trace: bool,
+    emit_telemetry: bool,
+    workflow_signal: bool,
+    provenance_written: bool,
+    replay_trace_published: bool,
+    telemetry_published: bool,
+) -> str:
+    attempted = [write_provenance, publish_replay_trace, emit_telemetry, workflow_signal]
+    successful = [
+        provenance_written if write_provenance else True,
+        replay_trace_published if publish_replay_trace else True,
+        telemetry_published if emit_telemetry else True,
+        True if not workflow_signal else True,
+    ]
+    if not any(attempted):
+        return "ATTEMPTED"
+    if all(successful) and all([write_provenance, publish_replay_trace, emit_telemetry]) and not any(
+        not value for value in [provenance_written, replay_trace_published, telemetry_published]
+    ):
+        return "SUCCESS"
+    if any(
+        value is False
+        for value in [
+            provenance_written if write_provenance else True,
+            replay_trace_published if publish_replay_trace else True,
+            telemetry_published if emit_telemetry else True,
+        ]
+    ):
+        return "DEGRADED"
+    return "FALLBACK"
+
+
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -569,6 +604,16 @@ class DecisionIntelligenceService:
                         await session.flush()
 
                 set_span_outcome(span, True)
+                workflow_signal = bool(req.workflow_id)
+                integration_status = _classify_integration_status(
+                    write_provenance=req.write_provenance,
+                    publish_replay_trace=req.publish_replay_trace,
+                    emit_telemetry=req.emit_telemetry,
+                    workflow_signal=workflow_signal,
+                    provenance_written=provenance_written,
+                    replay_trace_published=replay_trace_published,
+                    telemetry_published=telemetry_published,
+                )
                 response = DecisionResponse(
                     decision_id=decision_id,
                     rule_pack_id=pack_detail.pack_id,
@@ -589,6 +634,7 @@ class DecisionIntelligenceService:
                     bucket_location=bucket_location,
                     created_at=_utcnow(),
                     authority_boundary=settings.governance.authority_boundary,
+                    integration_status=integration_status,
                 )
                 if cache_key and req.enforce_determinism:
                     await decision_cache.set(cache_key, response.model_dump(mode="json"))

@@ -181,7 +181,24 @@ class ConcurrencySettings(BaseSettings):
 class GovernanceSettings(BaseSettings):
     authority_boundary: str = "DECISION_INTELLIGENCE_CORE"
     enforce_checks: bool = True
+    allow_staging_bypass: bool = False
     audit_log_all: bool = True
+
+
+def governance_checks_enforced(cfg: Settings | None = None) -> bool:
+    """Return whether governance validation is actually enforced.
+
+    Staging may allow a temporary local bypass for isolated validation work, but
+    production must always enforce the governance contract.
+    """
+    if cfg is None:
+        cfg = settings
+    env = getattr(cfg.meta, "env", "production")
+    if env == "production":
+        return bool(cfg.governance.enforce_checks)
+    if env in {"staging", "development"}:
+        return bool(cfg.governance.enforce_checks) and not bool(cfg.governance.allow_staging_bypass)
+    return bool(cfg.governance.enforce_checks)
 
 
 class CacheSettings(BaseSettings):
